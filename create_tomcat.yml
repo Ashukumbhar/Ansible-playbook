@@ -1,0 +1,40 @@
+---
+- name: setup tomcat
+  hosts: all
+  become: true
+
+  tasks:
+
+    - name: install java on RedHat
+      yum:
+        name: java
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: install java on Ubuntu
+      apt:
+        name: default-jdk
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: download tomcat packages
+      get_url:
+        url: https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.52/bin/apache-tomcat-10.1.52.tar.gz
+        dest: /opt/apache-tomcat-10.1.52.tar.gz
+
+    - name: Extract tomcat
+      unarchive:
+        src: /opt/apache-tomcat-10.1.52.tar.gz
+        dest: /opt/
+        remote_src: yes
+
+    - name: add execution permissions on startup.sh file
+      file:
+        path: /opt/apache-tomcat-10.1.52/bin/startup.sh
+        mode: '0777'
+
+    - name: start tomcat service
+      shell: ./startup.sh
+      args:
+        chdir: /opt/apache-tomcat-10.1.52/bin/
